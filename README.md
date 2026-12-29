@@ -144,7 +144,7 @@ module.directive('myDirective', ['nga11yAnnounce', function (nga11yAnnounce) {
 ## Development
 
 ```
-npm install
+npm install       # development needs Node 22.12+
 npm run build   # minify src/ into dist/
 npm test        # Karma + Jasmine in headless Chrome
 npm run test:e2e # Puppeteer end-to-end test of examples/ (needs Chrome)

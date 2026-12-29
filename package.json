@@ -11,8 +11,8 @@
     "test:watch": "karma start karma.conf.js",
     "build": "node scripts/build.js",
     "prepublishOnly": "npm run build && npm test",
-    "demo": "npx --yes http-server . -c-1 -o /examples/",
-    "test:e2e": "node --test \"e2e/demo.test.js\"",
+    "demo": "node e2e/server.js",
+    "test:e2e": "node --test \"e2e/server.test.js\" \"e2e/demo.test.js\"",
     "test:a11y": "node --test \"e2e/a11y.test.js\""
   },
   "repository": {
@@ -35,15 +35,15 @@
     "angular": "^1.8.3",
     "angular-mocks": "^1.8.3",
     "axe-core": "^4.10.0",
+    "chrome-launcher": "^1.1.2",
     "jasmine-core": "^5.0.0",
     "jquery": "^3.7.1",
     "karma": "^6.4.4",
     "karma-chrome-launcher": "^3.2.0",
     "karma-jasmine": "^5.1.0",
     "karma-spec-reporter": "^0.0.36",
-    "terser": "^5.31.0",
-    "puppeteer-core": "^24.0.0",
-    "chrome-launcher": "^1.1.2"
+    "puppeteer-core": "^26.3.0",
+    "terser": "^5.31.0"
   },
   "files": [
     "src",
