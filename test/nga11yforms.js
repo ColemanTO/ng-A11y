@@ -67,4 +67,49 @@ describe('ngA11y forms', function() {
 			done();
 		}, 500);
 	});
+
+	describe('aria-describedby', function() {
+		// IDs are free text, so they may contain regular expression syntax
+		function setup(id, describedby) {
+			var element = $compile(angular.element('<form name="form">')
+				.append(angular.element('<input type="text" name="field" ng-model="value" required nga11y-validation>')
+					.attr({ 'nga11y-validation-id': id, 'aria-describedby': describedby }))
+				.append(angular.element('<span>Required</span>').attr('id', id)))($rootScope);
+			document.body.appendChild(element[0]);
+			$rootScope.$digest();
+			var input = element.find('input');
+			return {
+				message: element.find('span'),
+				blur: function() {
+					input.triggerHandler('blur');
+					$timeout.flush();
+					return input.attr('aria-describedby').split(/\s+/).filter(Boolean);
+				}
+			};
+		}
+
+		['error', 'items[0]', 'a.b', 'a(', 'a+b', '$err'].forEach(function(id) {
+			it('should add "' + id + '" once and remove it when the message is hidden', function() {
+				var field = setup(id, 'hint');
+				expect(field.blur()).toEqual(['hint', id]);
+				expect(field.blur()).toEqual(['hint', id]);
+				field.message.addClass('ng-hide');
+				expect(field.blur()).toEqual(['hint']);
+			});
+		});
+
+		it('should not confuse an ID with a similar existing one', function() {
+			var field = setup('a.b', 'axb');
+			expect(field.blur()).toEqual(['axb', 'a.b']);
+			field.message.addClass('ng-hide');
+			expect(field.blur()).toEqual(['axb']);
+		});
+
+		it('should keep an ID that was already in the attribute', function() {
+			var field = setup('error', 'error hint');
+			expect(field.blur()).toEqual(['error', 'hint']);
+			field.message.addClass('ng-hide');
+			expect(field.blur()).toEqual(['error', 'hint']);
+		});
+	});
 });
