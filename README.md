@@ -15,6 +15,8 @@ npm install ng-a11y
 
 Note the dash in `ng-a11y`. Bower is no longer supported; use npm or the files in `dist/`.
 
+Requires AngularJS 1.8.3 or later. AngularJS is end-of-life, and older versions have additional known vulnerabilities.
+
 ## Usage
 
 You must have a dependency on the 'ngA11y' module. The easiest way to get this is to declare the dependency for your entire application. E.g.
