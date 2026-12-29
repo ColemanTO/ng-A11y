@@ -2,14 +2,10 @@
 // Run with `npm run test:e2e` (requires Chrome; set CHROME_BIN to override).
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
 const puppeteer = require('puppeteer-core');
 const { Launcher } = require('chrome-launcher');
+const { startServer } = require('./server');
 
-const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.js': 'text/javascript' };
 let server, browser, page, url;
 const pageErrors = [];
 
@@ -21,20 +17,12 @@ const active = () => page.evaluate(() => {
 const log = () => page.$eval('#live-log', e => e.innerText);
 
 before(async () => {
-  server = http.createServer((req, res) => {
-    const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404).end();
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'text/plain' });
-    fs.createReadStream(file).pipe(res);
-  });
-  await new Promise(r => server.listen(0, r));
-  url = `http://localhost:${server.address().port}/examples/index.html`;
+  let origin;
+  ({ server, origin } = await startServer());
+  url = `${origin}/examples/index.html`;
 
   const executablePath = process.env.CHROME_BIN || Launcher.getFirstInstallation();
-  browser = await puppeteer.launch({ executablePath, headless: 'new', args: ['--no-sandbox'] });
+  browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
   page = await browser.newPage();
   page.on('pageerror', e => pageErrors.push(e.message));
   await page.goto(url);

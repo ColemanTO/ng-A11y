@@ -4,6 +4,7 @@ describe('editableGrid', function() {
 	// Load the ngA11y module, which contains the service
 	beforeEach(module('ngA11y'));
 	beforeEach(inject(function(_$compile_, _$rootScope_){
+		document.body.innerHTML = '';
 		// inject dependencies
 		$compile = _$compile_;
 		$rootScope = _$rootScope_;
