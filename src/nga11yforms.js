@@ -25,35 +25,28 @@
 	*/
 	function resetDescribedby(ctrl, elem, newId) {
 		// older browsers return null if attribute doesn't exist
-		var describedby = elem.getAttribute('aria-describedby') || '';
-		var original = describedby;
+		var original = elem.getAttribute('aria-describedby') || '';
 
 		// remove all pre-existing desribedby ids - we don't just
 		// set it to a null string in case other code is
 		// using aria-describedby, so we remove them using the stored
 		// array of ids on the ctrl object
 		var previous = ctrl.describedby || [];
-		for(var i = 0, len = previous.length; i < len; i++) {
-			// replace all incidences of the id
-			var replacer = new RegExp('(?:^|\\s)' + previous[i] + '(?!\\S)', 'g');
-			describedby = describedby.replace(replacer, '');
-		}
+		var ids = original.split(/\s+/).filter(function(id) {
+			return id && previous.indexOf(id) === -1;
+		});
 		ctrl.describedby = [];
 
-		// add the optional new one
-		if (newId) {
-			// we only add the id if its not already there
-			var match = new RegExp('(?:^|\\s)' + newId + '(?!\\S)');
-			if (!match.test(describedby)) {
-				// add the id to the list associated with the control
-				ctrl.describedby.push(newId);
-				// add the id to the aria-describedby attribute
-				describedby += ' ' + newId;
-			}
+		// add the optional new one, only if its not already there
+		if (newId && ids.indexOf(newId) === -1) {
+			// add the id to the list associated with the control
+			ctrl.describedby.push(newId);
+			ids.push(newId);
 		}
 
 		// only change the attribute if changes have been
 		// made to the string
+		var describedby = ids.join(' ');
 		if (describedby !== original) {
 			elem.setAttribute('aria-describedby', describedby);
 		}
